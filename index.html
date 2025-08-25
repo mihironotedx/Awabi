@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐚 あわび先生相談室 - 夏限定</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            position: relative;
+        }
+        
+        .header::before {
+            content: '🐚';
+            font-size: 3em;
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            opacity: 0.3;
+        }
+        
+        .header::after {
+            content: '🐠';
+            font-size: 2em;
+            position: absolute;
+            top: 15px;
+            right: 30px;
+            opacity: 0.4;
+        }
+        
+        .aquarium-status {
+            background: #e8f4fd;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #4facfe;
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .status-item {
+            text-align: center;
+            padding: 8px;
+            background: white;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 0;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background: rgba(79, 172, 254, 0.1);
+        }
+        
+        .tab.active {
+            background: white;
+            border-bottom-color: #4facfe;
+            font-weight: bold;
+        }
+        
+        .content {
+            padding: 30px;
+            min-height: 400px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+        
+        .response {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #4facfe;
+            display: none;
+        }
+        
+        .response.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .awabi-icon {
+            font-size: 1.2em;
+            margin-right: 5px;
+        }
+        
+        .fortune-result {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .shell-meter {
+            width: 100%;
+            height: 20px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .shell-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+        
+        .diary-entry {
+            background: white;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .recipe-card {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #333;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ffeaa7;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐚 あわび先生相談室</h1>
+            <p>60cm水槽から発信する、深海の知恵 - 夏限定公開</p>
+        </div>
+        
+        <div class="aquarium-status">
+            <div style="font-weight: bold; margin-bottom: 10px;">
+                <span class="awabi-icon">🏠</span>みひろ水族館 リアルタイム状況
+            </div>
+            <div class="status-grid">
+                <div class="status-item">
+                    <div>🌡️ 水温</div>
+                    <div style="color: #4facfe; font-weight: bold;">24.0°C</div>
+                </div>
+                <div class="status-item">
+                    <div>🐚 アワビペア</div>
+                    <div style="color: #4facfe; font-weight: bold;">健康良好</div>
+                </div>
+                <div class="status-item">
+                    <div>🐠 クマノミペア</div>
+                    <div style="color: #4facfe; font-weight: bold;">仲良し</div>
+                </div>
+                <div class="status-item">
+                    <div>🌊 イソギンチャク</div>
+                    <div style="color: #4facfe; font-weight: bold;">2体元気</div>
+                </div>
+                <div class="status-item">
+                    <div>🐟 その他住民</div>
+                    <div style="color: #4facfe; font-weight: bold;">平和</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('consultation')">🐚 アワビ相談</button>
+            <button class="tab" onclick="switchTab('fortune')">🔮 アワビ占い</button>
+            <button class="tab" onclick="switchTab('diary')">📖 飼育日記</button>
+            <button class="tab" onclick="switchTab('recipe')">🍽️ アワビレシピ</button>
+        </div>
+        
+        <div class="content">
+            <!-- アワビ相談 -->
+            <div id="consultation" class="tab-content active">
+                <h2><span class="awabi-icon">🐚</span>あわび先生に相談</h2>
+                <p style="margin-bottom: 20px; color: #666;">
+                    人生の悩みを海の知恵で解決します。殻が共鳴するアドバイスをお届け。
+                </p>
+                
+                <div class="input-group">
+                    <label for="consultation-input">お悩みをお聞かせください</label>
+                    <textarea id="consultation-input" rows="4" placeholder="例：仕事がうまくいかなくて..."></textarea>
+                </div>
+                
+                <button class="btn" onclick="getConsultation()">
+                    🐚 あわび先生に相談する
+                </button>
+                
+                <div id="consultation-response" class="response"></div>
+            </div>
+            
+            <!-- アワビ占い -->
+            <div id="fortune" class="tab-content">
+                <h2><span class="awabi-icon">🔮</span>今日のアワビ占い</h2>
+                <p style="margin-bottom: 20px; color: #666;">
+                    殻の開き具合と水流の動きで、あなたの運勢を占います。
+                </p>
+                
+                <div class="input-group">
+                    <label for="birth-month">生まれた月を選んでください</label>
+                    <select id="birth-month" style="width: 100%; padding: 12px; border: 2px solid #e1e5e9; border-radius: 8px;">
+                        <option value="">月を選択</option>
+                        <option value="1">1月</option>
+                        <option value="2">2月</option>
+                        <option value="3">3月</option>
+                        <option value="4">4月</option>
+                        <option value="5">5月</option>
+                        <option value="6">6月</option>
+                        <option value="7">7月</option>
+                        <option value="8">8月</option>
+                        <option value="9">9月</option>
+                        <option value="10">10月</option>
+                        <option value="11">11月</option>
+                        <option value="12">12月</option>
+                    </select>
+                </div>
+                
+                <button class="btn" onclick="getFortune()">
+                    🔮 殻の運勢を見る
+                </button>
+                
+                <div id="fortune-response" class="response"></div>
+            </div>
+            
+            <!-- 飼育日記 -->
+            <div id="diary" class="tab-content">
+                <h2><span class="awabi-icon">📖</span>60cm水槽飼育日記</h2>
+                <p style="margin-bottom: 20px; color: #666;">
+                    アワビペアと仲間たちの日常をお届け。
+                </p>
+                
+                <div class="diary-entry">
+                    <div style="font-weight: bold; color: #4facfe; margin-bottom: 10px;">
+                        2025年8月25日 - アワビ観察記録
+                    </div>
+                    <p>今日のアワビペア、とても活発でした🐚 水温24度をキープ。カクレクマノミのペアがイソギンチャクの間で仲良く泳いでいる姿が微笑ましいです。</p>
+                    <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                        殻の開き度: 75% | 水流反応: 良好 | 餌付け状況: 順調
+                    </p>
+                </div>
+                
+                <div class="diary-entry">
+                    <div style="font-weight: bold; color: #4facfe; margin-bottom: 10px;">
+                        2025年8月24日 - 水槽メンテナンス
+                    </div>
+                    <p>週例の水槽清掃を実施。デバスズメとシリキルリスズメが元気に泳ぎ回っています🐟 ウミキノコも順調に成長中。</p>
+                    <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                        清掃前pH: 8.2 | 清掃後pH: 8.1 | 住民全員健康
+                    </p>
+                </div>
+                
+                <div class="diary-entry">
+                    <div style="font-weight: bold; color: #4facfe; margin-bottom: 10px;">
+                        2025年8月23日 - オトメハゼの新発見
+                    </div>
+                    <p>オトメハゼが砂底に新しい巣穴を作っているのを発見！アワビたちも興味深そうに観察しています。60cm水槽内の生態系バランスが安定している証拠ですね。</p>
+                </div>
+                
+                <button class="btn" onclick="addDiaryEntry()">
+                    📝 今日の観察記録を追加
+                </button>
+            </div>
+            
+            <!-- アワビレシピ -->
+            <div id="recipe" class="tab-content">
+                <h2><span class="awabi-icon">🍽️</span>アワビレシピ（※創作料理）</h2>
+                
+                <div class="warning">
+                    ⚠️ 注意：これは創作レシピです。実際のアワビ料理とは異なる場合があります。また、あわび先生は材料になりたくないと主張しております。
+                </div>
+                
+                <div class="recipe-card">
+                    <h3>🐚 アワビのバター焼き（水槽風）</h3>
+                    <p><strong>材料：</strong></p>
+                    <ul style="margin: 10px 0;">
+                        <li>アワビ風の何か（代替品推奨）</li>
+                        <li>バター 30g</li>
+                        <li>ガーリック 2片</li>
+                        <li>海水風塩 少々</li>
+                        <li>イソギンチャク風パセリ</li>
+                    </ul>
+                    <p><strong>作り方：</strong></p>
+                    <p>1. 24度の優しい温度で調理開始<br>
+                    2. カクレクマノミのように愛情を込めて<br>
+                    3. デバスズメの活発さでかき混ぜる<br>
+                    4. オトメハゼの繊細さで仕上げる</p>
+                </div>
+                
+                <div class="recipe-card">
+                    <h3>🌊 海の幸パスタ（60cm水槽イメージ）</h3>
+                    <p><strong>コンセプト：</strong> 水槽内の調和をパスタで表現</p>
+                    <ul style="margin: 10px 0;">
+                        <li>パスタ（タマイタダキイソギンチャクのように波打つ形）</li>
+                        <li>シーフードミックス（住民の代表として）</li>
+                        <li>ウミキノコ風きのこ</li>
+                        <li>青い食材（水槽の青さを表現）</li>
+                    </ul>
+                </div>
+                
+                <div class="input-group">
+                    <label for="recipe-request">リクエストレシピ</label>
+                    <input type="text" id="recipe-request" placeholder="どんなアワビ料理のアイデアが欲しいですか？">
+                </div>
+                
+                <button class="btn" onclick="generateRecipe()">
+                    👨‍🍳 オリジナルレシピを生成
+                </button>
+                
+                <div id="recipe-response" class="response"></div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            🏖️ 夏限定公開 - あわび先生相談室 by みひろ 🏖️<br>
+            ※これはネタアプリです。実際の相談やレシピは専門家にご確認ください。
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // タブの切り替え
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+        
+        function getConsultation() {
+            const input = document.getElementById('consultation-input').value;
+            const responseDiv = document.getElementById('consultation-response');
+            
+            if (!input.trim()) {
+                alert('お悩みを入力してください🐚');
+                return;
+            }
+            
+            // 相談回答パターン
+            const responses = [
+                `🐚 殻が共鳴しております...
+
+あなたのお悩み「${input.substring(0, 20)}...」について、60cm水槽の住民たちと相談いたしました。
+
+カクレクマノミのペアが教えてくれました：
+「困難な時こそ、信頼できるパートナーと支え合うことが大切」
+
+デバスズメからのアドバイス：
+「活発に行動することで、新しい道が見えてくる」
+
+現在の海況：水温24度、住民全員健康
+→ 環境は安定しています。あなたも必ず乗り越えられます。
+
+オトメハゼのように、静かに状況を見極める時間も必要です。
+タマイタダキイソギンチャクのように、しっかりと根を張って待ちましょう。
+
+潮の流れが変わる時、必ず新しい展開が待っています🌊`,
+
+                `🐚 深海からの知恵をお届けします...
+
+「${input.substring(0, 30)}...」というお悩み、アワビの殻に響いております。
+
+60cm水槽では、様々な住民が共存しています：
+- カクレクマノミとデバスズメは性格が違うのに仲良し
+- シリキルリスズメとオトメハゼも平和に暮らしている
+- 2体のタマイタダキイソギンチャクも調和を保っている
+
+これは「違いを受け入れ、それぞれの良さを活かす」ことの大切さを教えています。
+
+水温24度の安定した環境のように、
+あなたの心も穏やかに保ちながら、
+ウミキノコのようにゆっくりと成長していけば良いのです。
+
+殻開度: 78% - 良好な状態です
+今日のアドバイス: 急がず、焦らず、自然体で 🌊`
+            ];
+            
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            
+            responseDiv.innerHTML = `<div class="awabi-icon">🐚</div>${randomResponse}`;
+            responseDiv.classList.add('show');
+        }
+        
+        function getFortune() {
+            const month = document.getElementById('birth-month').value;
+            const responseDiv = document.getElementById('fortune-response');
+            
+            if (!month) {
+                alert('生まれた月を選択してください🔮');
+                return;
+            }
+            
+            // 占い結果生成
+            const shellOpenness = Math.floor(Math.random() * 40) + 60; // 60-100%
+            const luckLevel = ['最高', '良好', '普通', '注意'][Math.floor(Math.random() * 4)];
+            const luckyColor = ['オーシャンブルー', 'パールホワイト', 'コーラルピンク', 'シーグリーン'][Math.floor(Math.random() * 4)];
+            const luckyItem = ['貝殻', 'イソギンチャク', '水草', '珊瑚'][Math.floor(Math.random() * 4)];
+            
+            const monthAdvice = {
+                '1': 'アワビのように深く内省する時期',
+                '2': 'カクレクマノミペアのように愛情を大切に',
+                '3': 'デバスズメのように活発に行動を',
+                '4': 'シリキルリスズメのように美しく輝いて',
+                '5': 'オトメハゼのように優雅に振る舞って',
+                '6': 'タマイタダキイソギンチャクのように根強く',
+                '7': 'ウミキノコのように成長の時',
+                '8': '水温24度のように安定を保って',
+                '9': '60cm水槽のように調和を大切に',
+                '10': '潮の流れに身を任せて',
+                '11': '殻を閉じて静かに過ごす時期',
+                '12': '新年に向けて準備の時'
+            };
+            
+            responseDiv.innerHTML = `
+                <div class="fortune-result">
+                    <h3>🔮 ${month}月生まれのあなたの運勢</h3>
+                    
+                    <div style="margin: 20px 0;">
+                        <div>殻開度メーター</div>
+                        <div class="shell-meter">
+                            <div class="shell-fill" style="width: ${shellOpenness}%"></div>
+                        </div>
+                        <div>${shellOpenness}% - ${luckLevel}</div>
+                    </div>
+                    
+                    <div style="text-align: left; background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; margin: 15px 0;">
+                        <div><strong>🎨 ラッキーカラー:</strong> ${luckyColor}</div>
+                        <div><strong>🍀 ラッキーアイテム:</strong> ${luckyItem}</div>
+                        <div><strong>💫 今月のテーマ:</strong> ${monthAdvice[month]}</div>
+                    </div>
+                    
+                    <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px;">
+                        <strong>水槽からのメッセージ:</strong><br>
+                        「24度の安定した水温のように、心も穏やかに保ちましょう。
+                        アワビペアが教えてくれるのは『ゆっくりでも着実に前進する』ということ。
+                        今月は${luckyColor}を身につけて、${luckyItem}のパワーを借りてください🐚」
+                    </div>
+                </div>
+            `;
+            responseDiv.classList.add('show');
+        }
+        
+        function addDiaryEntry() {
+            const today = new Date().toLocaleDateString('ja-JP');
+            const entries = [
+                `今日のアワビペア、いつもより活発に動き回っています。水温24度キープで環境良好。カクレクマノミたちがイソギンチャクの周りで楽しそうに泳いでいました🐠`,
+                `デバスズメとシリキルリスズメが追いかけっこ。オトメハゼは相変わらず底の方で優雅に過ごしています。水槽内の平和な一日でした🌊`,
+                `タマイタダキイソギンチャク2体の調子が良好。アワビたちも殻をしっかり開いて健康そうです。ウミキノコも少し大きくなったような気がします🐚`,
+                `今日は水槽の掃除日。住民たちは一時的な環境変化にも落ち着いて対応していました。この安定感、見習いたいものです✨`
+            ];
+            
+            const randomEntry = entries[Math.floor(Math.random() * entries.length)];
+            
+            const diaryContainer = document.querySelector('#diary');
+            const newEntry = document.createElement('div');
+            newEntry.className = 'diary-entry';
+            newEntry.innerHTML = `
+                <div style="font-weight: bold; color: #4facfe; margin-bottom: 10px;">
+                    ${today} - 新規観察記録
+                </div>
+                <p>${randomEntry}</p>
+                <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                    殻の開き度: ${Math.floor(Math.random() * 20) + 70}% | 水流反応: 良好 | 全住民健康
+                </p>
+            `;
+            
+            diaryContainer.insertBefore(newEntry, diaryContainer.querySelector('button'));
+        }
+        
+        function generateRecipe() {
+            const request = document.getElementById('recipe-request').value;
+            const responseDiv = document.getElementById('recipe-response');
+            
+            const recipes = [
+                {
+                    name: '🐚 アワビの海底風グラタン',
+                    concept: '60cm水槽の海底をイメージした一品',
+                    ingredients: '代替アワビ、ホワイトソース、チーズ（イソギンチャク風）、パン粉（砂底風）',
+                    method: 'カクレクマノミのように愛情深く、デバスズメのように活発に調理。24度の優しさで仕上げます。'
+                },
+                {
+                    name: '🌊 海の調和パエリア',
+                    concept: '水槽内の共生関係をパエリアで表現',
+                    ingredients: 'サフランライス、シーフード各種、オトメハゼ風野菜、タマイタダキイソギンチャク風トッピング',
+                    method: 'ウミキノコのようにゆっくりと、シリキルリスズメのように美しく盛り付け。'
+                }
+            ];
+            
+            const randomRecipe = recipes[Math.floor(Math.random() * recipes.length)];
+            
+            responseDiv.innerHTML = `
+                <div class="recipe-card">
+                    <h3>${randomRecipe.name}</h3>
+                    <p><strong>コンセプト：</strong> ${randomRecipe.concept}</p>
+                    <p><strong>材料：</strong> ${randomRecipe.ingredients}</p>
+                    <p><strong>調理法：</strong> ${randomRecipe.method}</p>
+                    <div class="warning">
+                        ※あわび先生からのお願い：「私たちは食材ではなく、相談相手です🐚」
+                    </div>
+                </div>
+            `;
+            responseDiv.classList.add('show');
+        }
+        
+        // 初期化処理
+        document.addEventListener('DOMContentLoaded', function() {
+            // 水槽状況のリアルタイム更新（ネタ機能）
+            setInterval(updateAquariumStatus, 30000); // 30秒ごと
+            
+            // 初回表示時のアニメーション
+            setTimeout(() => {
+                document.querySelector('.container').style.transform = 'translateY(0)';
+                document.querySelector('.container').style.opacity = '1';
+            }, 100);
+        });
+        
+        function updateAquariumStatus() {
+            // 水温の微細な変動をシミュレート
+            const temp = (23.8 + Math.random() * 0.4).toFixed(1);
+            document.querySelector('.status-grid .status-item:first-child div:last-child').textContent = temp + '°C';
+            
+            // アワビの状態をランダムに更新
+            const abiStates = ['健康良好', '殻閉じ気味', '活発', '静寂'];
+            const randomState = abiStates[Math.floor(Math.random() * abiStates.length)];
+            document.querySelector('.status-grid .status-item:nth-child(2) div:last-child').textContent = randomState;
+        }
+        
+        // 水泡アニメーションの追加
+        function createBubbles() {
+            const bubbleCount = 5;
+            for (let i = 0; i < bubbleCount; i++) {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.style.cssText = `
+                        position: fixed;
+                        width: ${Math.random() * 10 + 5}px;
+                        height: ${Math.random() * 10 + 5}px;
+                        background: rgba(79, 172, 254, 0.3);
+                        border-radius: 50%;
+                        pointer-events: none;
+                        z-index: 1000;
+                        left: ${Math.random() * window.innerWidth}px;
+                        top: ${window.innerHeight}px;
+                        animation: bubble-rise ${Math.random() * 3 + 2}s linear forwards;
+                    `;
+                    
+                    document.body.appendChild(bubble);
+                    
+                    // アニメーション終了後に要素を削除
+                    setTimeout(() => {
+                        if (bubble.parentNode) {
+                            bubble.parentNode.removeChild(bubble);
+                        }
+                    }, 5000);
+                }, i * 1000);
+            }
+        }
+        
+        // バブルアニメーション開始
+        setInterval(createBubbles, 10000);
+        
+        // Easter Egg: 秘密のアワビモード
+        let clickCount = 0;
+        document.querySelector('.header h1').addEventListener('click', function() {
+            clickCount++;
+            if (clickCount >= 5) {
+                document.body.style.filter = 'sepia(30%) saturate(150%)';
+                setTimeout(() => {
+                    alert('🐚 秘密のアワビモード発動！ 深海の知恵がさらに深まりました...');
+                    document.body.style.filter = 'none';
+                    clickCount = 0;
+                }, 500);
+            }
+        });
+        
+        // スマホ対応のタッチイベント
+        document.addEventListener('touchstart', function() {
+            // タッチデバイスでの操作性向上
+        });
+        
+        // コンソールでの隠しメッセージ
+        console.log(`
+🐚 あわび先生からの隠しメッセージ 🐚
+
+こんにちは、開発者の方！
+このアプリは夏限定のネタツールとして作られました。
+
+60cm水槽の住民たち：
+- アワビペア（主役）
+- カクレクマノミペア
+- デバスズメ
+- シリキルリスズメ  
+- オトメハゼ
+- タマイタダキイソギンチャク×2
+- ウミキノコ風サンゴ
+
+水温24度で、みんな仲良く暮らしています🌊
+
+制作: みひろ
+コンセプト: 「海の底から、あなたに寄り添う」
+
+殻が共鳴しております...
+        `);
+    </script>
+    
+    <style>
+        /* バブルアニメーション用のキーフレーム */
+        @keyframes bubble-rise {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.7;
+            }
+            50% {
+                transform: translateY(-50vh) rotate(180deg);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 初期状態のコンテナ */
+        .container {
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+        
+        /* レスポンシブ対応 */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .tabs {
+                font-size: 12px;
+            }
+            
+            .tab {
+                padding: 12px 8px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .status-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .recipe-card, .fortune-result {
+                padding: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1 1 45%;
+                margin: 2px;
+            }
+        }
+        
+        /* ダークモード対応（オプション） */
+        @media (prefers-color-scheme: dark) {
+            .container {
+                background: rgba(30, 30, 30, 0.95);
+                color: #e0e0e0;
+            }
+            
+            .input-group input, .input-group textarea {
+                background: #333;
+                color: #e0e0e0;
+                border-color: #555;
+            }
+            
+            .diary-entry {
+                background: #2a2a2a;
+                border-color: #555;
+                color: #e0e0e0;
+            }
+        }
+    </style>
+</body>
+</html>
